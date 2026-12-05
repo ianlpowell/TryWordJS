@@ -1,0 +1,561 @@
+/* TryWord Web App Styles - Matching Android TryWord Material 3 Theme */
+
+:root {
+    --bg-color: #0F172A;
+    --surface-color: #1E293B;
+    --border-color: #64748B;
+    --keyboard-key-color: #1E293B;
+    --neon-green: #22C55E;
+    --light-green-bg: rgba(20, 83, 45, 0.2);
+    --accent-red: #EF4444;
+    --light-red-bg: rgba(69, 10, 10, 0.2);
+    --error-row-bg: rgba(69, 10, 10, 0.4);
+    --accent-blue: #3B82F6;
+    --accent-magenta: #FF00FF;
+    --text-white: #FFFFFF;
+    --text-gray: #94A3B8;
+    --text-light-gray: #CBD5E1;
+    --app-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* ─── BASE: phone-first — fill the entire screen ────────────────────────── */
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: var(--bg-color);
+    font-family: var(--app-font);
+    color: var(--text-white);
+    /* Block pinch-zoom and double-tap-zoom; allow normal scrolling */
+    touch-action: pan-x pan-y;
+    overscroll-behavior: none;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+/*
+ * On phones (pointer: coarse / narrow screens) the app fills 100% of the
+ * viewport — no centred box, no framing border. The layout is controlled
+ * purely by the flex weights below.
+ *
+ * On desktops / wide screens (pointer: fine) we switch to the centred,
+ * framed 9:20 panel with the dark backdrop — exactly as before.
+ */
+.app-container {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-color);
+    position: relative;
+    overflow: hidden;
+    /* container query anchor — font sizes below use cqmin */
+    container-type: size;
+}
+
+/* ─── DESKTOP / LARGE-SCREEN OVERRIDE ──────────────────────────────────── */
+@media (pointer: fine) and (min-width: 540px) {
+    html, body {
+        background-color: #070B14;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .app-container {
+        /* 9:20 = original 1080×2400 device */
+        aspect-ratio: 9 / 20;
+        height: min(calc(100vh - 28px), calc((100vw - 28px) * (20 / 9)));
+        height: min(calc(100dvh - 28px), calc((100dvw - 28px) * (20 / 9)));
+        max-height: 940px;
+        width: auto;
+        max-width: 100%;
+        margin: auto;
+        border: 2px solid #475569;
+        border-radius: 16px;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.75),
+                    0 0 0 1px rgba(255, 255, 255, 0.05);
+    }
+}
+
+/* ─── 1. TOP ACTIONS (flex: 8) ──────────────────────────────────────────── */
+.top-actions {
+    flex: 8 8 0;
+    min-height: 0;
+    display: flex;
+    width: 100%;
+    background-color: var(--surface-color);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.top-action-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    background: transparent;
+    border: none;
+    border-right: 1px solid var(--border-color);
+    color: var(--text-white);
+    /*
+     * cqmin = min(container-width, container-height)
+     * The top bar is 8/104 of the full height. A typical phone in portrait
+     * has height >> width, so cqmin ≈ width (e.g. 390px → 1cqmin = 3.9px).
+     * 3.5cqmin on a 390px-wide phone → ~13.6px; max cap at 16px.
+     */
+    font-size: var(--top-fs, clamp(11px, 3.5cqmin, 16px));
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    padding: 0 2px;
+    text-align: center;
+    line-height: 1.1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.top-action-btn:last-child  { border-right: none; }
+.top-action-btn:active:not(:disabled) { background-color: rgba(255,255,255,0.1); }
+.top-action-btn:disabled {
+    color: var(--text-gray);
+    background-color: rgba(30,41,59,0.3);
+    cursor: default;
+    opacity: 0.5;
+}
+
+/* ─── 2. RANGES CARD (flex: 20) ─────────────────────────────────────────── */
+.ranges-card {
+    flex: 20 20 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    align-items: center;
+    padding: 2px 12px;
+    background-color: rgba(30,41,59,0.3);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.range-row {
+    width: 100%;
+    text-align: center;
+    /*
+     * Ranges are 26 letters wide. We want them to fill the container width
+     * without wrapping. cqw suits here because the constraint really IS
+     * width. 3.5cqw on a 390px phone → ~13.6px; capped at 15px.
+     */
+    font-size: var(--range-fs, clamp(10px, 3.5cqw, 15px));
+    letter-spacing: 0.02em;
+    color: var(--text-white);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
+}
+
+.range-row.locked {
+    color: var(--neon-green);
+    font-weight: 800;
+}
+
+/* ─── 3. GUESSES BOARD (flex: 24) ───────────────────────────────────────── */
+.guesses-board {
+    flex: 24 24 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    background-color: var(--surface-color);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.board-row {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    width: 100%;
+}
+
+.board-cell {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /*
+     * Each cell is 1/5 of the width and 1/6 of the board height.
+     * The board is 24/104 ≈ 23% of total height, so each row ≈ 3.8% of
+     * the full container. On a 844px phone that's ~32px per row.
+     * cqmin scales with the smaller dimension (width on portrait phone).
+     * 5.5cqmin on 390px → ~21px — readable and proportional.
+     */
+    font-size: var(--cell-fs, clamp(13px, 5.5cqmin, 22px));
+    font-weight: 700;
+    color: var(--text-white);
+    background-color: var(--bg-color);
+    border-right: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.board-cell:last-child          { border-right: none; }
+.board-row:last-child .board-cell { border-bottom: none; }
+
+.board-cell.correct   { background-color: var(--light-green-bg); color: var(--neon-green); }
+.board-cell.incorrect { background-color: var(--light-red-bg);   color: var(--accent-red); }
+
+.board-row.error-row .board-cell {
+    color: var(--accent-magenta);
+}
+
+/* ─── 4. VIRTUAL KEYBOARD (flex: 52) ───────────────────────────────────── */
+.virtual-keyboard {
+    flex: 52 52 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    background-color: var(--bg-color);
+}
+
+.keyboard-row {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    width: 100%;
+}
+
+.keyboard-key {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--keyboard-key-color);
+    border-right: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+    border-left: none;
+    border-top: none;
+    color: var(--text-white);
+    /*
+     * THE KEY FIX: keyboard letters need to be readable on a phone.
+     *
+     * The keyboard is 52/104 = 50% of the total container height, split
+     * across 6 rows, so each row ≈ 8.3% of the full height.
+     * On a 844px phone that's ~70px per row — plenty of room.
+     *
+     * cqmin on a 390px-wide, 844px-tall phone = 390 (width wins).
+     * 7cqmin → ~27px. That matches the Android 14sp key label.
+     *
+     * We allow it to grow further on taller/wider containers (max 34px)
+     * and never fall below 18px so it stays readable on very small phones.
+     */
+    font-size: var(--key-fs, clamp(18px, 7cqmin, 34px));
+    font-weight: 700;
+    cursor: pointer;
+    outline: none;
+    transition: background-color 0.1s ease, transform 0.05s ease;
+    padding: 0;
+}
+
+.keyboard-key:last-child                { border-right: none; }
+.keyboard-row:last-child .keyboard-key  { border-bottom: none; }
+
+.keyboard-key:active:not(:disabled) {
+    background-color: rgba(255,255,255,0.18);
+    transform: scale(0.94);
+}
+
+/* Special function keys on the bottom row */
+.keyboard-key.key-help { color: var(--accent-blue); font-size: var(--fn-key-fs, clamp(14px, 5.5cqmin, 26px)); }
+.keyboard-key.key-clr  { color: var(--accent-red);  font-size: var(--fn-key-fs, clamp(14px, 5.5cqmin, 26px)); }
+.keyboard-key.key-bsp  { color: var(--text-white);  font-size: var(--fn-key-fs, clamp(14px, 5.5cqmin, 26px)); }
+.keyboard-key.key-go   { color: var(--neon-green);  font-size: var(--fn-key-fs, clamp(14px, 5.5cqmin, 26px)); }
+
+.keyboard-key:disabled:not(.key-help) {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* ─── MODALS ────────────────────────────────────────────────────────────── */
+/*
+ * All dialog sizing is relative to --ui-fs, which js/textfit.js computes from
+ * the measured app container (width AND height). Every size inside a dialog
+ * is in `em`, so the whole dialog scales together on phone and PC.
+ */
+.modal-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.modal-surface {
+    font-size: var(--ui-fs, 16px);
+    background-color: #0F172A;
+    border: 1px solid var(--border-color);
+    border-radius: 0.9em;
+    width: 92%;
+    padding: 1.1em 1.2em;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+    display: flex;
+    flex-direction: column;
+    max-height: 90%;
+    transform: scale(0.95);
+    transition: transform 0.2s ease;
+    z-index: 1001;
+    position: relative;
+    box-sizing: border-box;
+}
+
+/* Help and Possible Words dialogs use most of the screen height, like the Android app */
+#helpModal .modal-surface         { height: 88%; }
+#suggestedWordsModal .modal-surface { height: 75%; }
+
+.modal-overlay.active .modal-surface { transform: scale(1); }
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.7em;
+    flex-shrink: 0;
+}
+
+.modal-title {
+    font-size: 1.5em;
+    font-weight: 700;
+    color: var(--neon-green);
+}
+
+.modal-title.blue { color: var(--accent-blue); }
+
+.modal-close-btn {
+    background: transparent;
+    border: none;
+    color: var(--accent-red);
+    font-size: 1.15em;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0.3em 0.5em;
+    border-radius: 0.3em;
+}
+
+.modal-content-scroll {
+    overflow-y: auto;
+    padding-right: 0.3em;
+    flex: 1;
+    min-height: 0;
+}
+
+/* scrollbars */
+.modal-content-scroll::-webkit-scrollbar       { width: 6px; }
+.modal-content-scroll::-webkit-scrollbar-track { background: transparent; }
+.modal-content-scroll::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+
+.help-section-title {
+    color: var(--accent-blue);
+    font-size: 1.1em;
+    font-weight: 700;
+    margin-top: 0.8em;
+    margin-bottom: 0.25em;
+}
+
+.help-text {
+    font-size: 1em;
+    line-height: 1.45;
+    color: var(--text-white);
+    margin-bottom: 0.5em;
+    white-space: pre-line;
+}
+
+.modal-content-scroll ol,
+.modal-content-scroll ul {
+    padding-left: 1.5em;
+    margin-bottom: 0.5em;
+    white-space: normal;
+    line-height: 1.45;
+}
+
+.modal-content-scroll li {
+    margin-bottom: 0.25em;
+}
+
+/* New Game choices */
+.choice-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6em;
+    margin-top: 0.4em;
+}
+
+.choice-btn {
+    width: 100%;
+    padding: 0.85em 0.6em;
+    background-color: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: 0.5em;
+    color: var(--text-white);
+    font-size: 1.15em;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+    text-align: center;
+}
+
+.choice-btn:active {
+    background-color: rgba(255,255,255,0.1);
+    border-color: var(--neon-green);
+}
+
+/* Suggested words */
+.suggested-intro {
+    font-size: 0.85em;
+    color: var(--text-gray);
+    margin-bottom: 0.5em;
+    text-align: center;
+}
+
+.suggested-words-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5em;
+    margin-top: 0.5em;
+}
+
+.suggested-word-item {
+    background-color: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: 0.4em;
+    color: var(--text-white);
+    padding: 0.55em 0.2em;
+    font-size: 1.1em;
+    font-weight: 500;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.suggested-word-item:active {
+    background-color: rgba(34,197,94,0.2);
+    border-color: var(--neon-green);
+}
+
+.single-word-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5em 0;
+    gap: 1em;
+    text-align: center;
+    height: 100%;
+}
+
+.dialog-message {
+    font-size: 1.2em;
+    font-weight: 700;
+    color: var(--text-white);
+}
+
+.dialog-hint {
+    padding: 2em 0.6em;
+    text-align: center;
+    color: var(--text-gray);
+    font-size: 1em;
+}
+
+.fill-guess-btn {
+    background-color: var(--neon-green);
+    color: var(--text-white);
+    border: none;
+    border-radius: 0.5em;
+    padding: 0.6em 1.2em;
+    font-size: 1.15em;
+    font-weight: 700;
+    cursor: pointer;
+    transition: filter 0.15s ease;
+}
+
+.fill-guess-btn:active { filter: brightness(1.15); }
+
+/* Game Over dialog */
+.game-over-title {
+    font-size: 1.4em;
+    font-weight: 700;
+    color: var(--text-white);
+    margin-bottom: 0.5em;
+}
+
+.game-over-desc {
+    font-size: 1.05em;
+    color: var(--text-light-gray);
+    margin-bottom: 1em;
+    line-height: 1.4;
+}
+
+.dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.ok-btn {
+    background: transparent;
+    border: none;
+    color: var(--neon-green);
+    font-size: 1.15em;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0.4em 1em;
+    border-radius: 0.4em;
+}
+
+.ok-btn:active { background-color: rgba(34,197,94,0.15); }
+
+/* Wake-lock indicator dot */
+.awake-status {
+    position: absolute;
+    bottom: 2px;
+    right: 4px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--neon-green);
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+.awake-status.dimmed {
+    background-color: var(--text-gray);
+    opacity: 0.2;
+}
