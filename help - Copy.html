@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>TryWord Help</title>
+    <link rel="stylesheet" href="css/styles.css">
+<meta name="generator" content="Free Visual HTML Editor">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Help Dialog -->
+        <div id="helpModal" class="modal-overlay active">
+            <div class="modal-surface">
+                <div class="modal-header">
+                    <div class="modal-title">TryWord Help</div>
+                    <button id="btnHelpExit" class="modal-close-btn" type="button">Exit</button>
+                </div>
+                <div class="modal-content-scroll">
+                    <div class="help-text">The aim of the game is to guess the 5-letter Target Word selected at random
+                        when the game starts, or the daily Words of the day.</div>
+
+                    <div class="help-section-title">Attempts &amp; Dictionary</div>
+                    <div class="help-text"><ul><li>You have 6 tries to guess the target word.
+                        • There are over 3000 words in the game's dictionary (excluding 4-letter plurals ending in 's').&nbsp;</li><li>&nbsp;The game's progress is automatically saved between launches.</li></ul></div>
+
+                    <div class="help-section-title">Letter Ranges Panel</div>
+                    <div class="help-text"><ul><li>This panel shows possible remaining letters for each letter position (initially
+                        A to Z).&nbsp;</li><li>When a word is entered, each character position is compared alphabetically with the target letter.&nbsp;</li><li>Letters are pruned from guessed letter's side which doesn't contain the target letter. If only
+                        one letter remains, it highlights in&nbsp;<font color="#1cc55e"><span style="font-weight:bold">Green</span></font>.</li></ul></div>
+
+                    <div class="help-section-title">Guessed List Panel</div>
+                    <div class="help-text"><ul><li>The Guessed list shows the list of words that have already been guessed.&nbsp; &nbsp;</li><li>Guessed words show letters in <font color="#22c55e"><span style="font-weight:bold">Green </span></font>if they in the correct position, or&nbsp;<span style="font-weight:bold"><font color="#ef4444">Red </font></span>if incorrect.
+</li></ul></div><div><div class="help-section-title" style="color: rgb(59, 130, 246);">Keyboard Panel</div><div class="help-text" style=""><ul style=""><li style="">The keyboard has buttons for the letters A-Z and four auxiliary buttons.</li><li style="">As letters are typed they are entered on the next available position in the "Guessed List" in <span style="font-weight:bold">White </span>letters.</li><li style="">The auxiliary buttons:</li><ul><li style="">&nbsp;<font color="#3b82f6"><span style="font-weight:bold">Help </span></font>- Displays this help page.</li><li style="">&nbsp;<span style="font-weight: bold"><font color="#ef4444">Clr </font></span>- Clears the current input.</li><li style="">&nbsp;<span style="font-weight:bold">Bsp </span>- Clears the last character typed.</li><li style="">&nbsp;<font color="#22c55e"><span style="font-weight:bold">GO </span></font>- If a five letter word has been entered and it is in the dictionary, the word letter colours and letter ranges are updated. If the word is not in the dictionary the current input line changes to&nbsp;<span style="font-weight:bold"><font color="#ff00ff">Magenta</font></span>.</li></ul></ul></div></div>
+
+                    <div class="help-section-title">Special Buttons - Top bar</div>
+                    <div class="help-text"><ul><li><span style="font-weight:bold">Possible</span>: When pressed toggles between, "Possible" and showing
+                        the number of possible words left. (available after 1st guess)&nbsp;</li><li><span style="font-weight:bold">New Word</span>: Opens a panel from which you can select:&nbsp;</li><ul><li>A random new word&nbsp;</li><li>1st word of the day&nbsp;</li><li>2nd word of the day&nbsp;</li><li>3rd word of the day&nbsp;</li></ul><li><span style="font-weight:bold">Words</span>: Displays up to 21 possible words fitting the current ranges. (available after 1st guess)&nbsp; If more than 21 words are available then 21 are chosen at random. The words are buttons, pressing one enters it as a candidate.&nbsp;</li><li>&nbsp;<span style="font-weight:bold">Meaning</span>: Looks up the word definition on the Web (available when the game ends).</li></ul></div>
+
+                    <div class="help-section-title">Strategy</div>
+                    <div class="help-text">Try and make sure each word you choose, has its letters as near to the
+                        middle of the current letter ranges as possible.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/textfit.js"></script>
+
+
+
+<div id="fvhe-watermark" style="position:fixed!important;bottom:0!important;left:0!important;right:0!important;background:linear-gradient(90deg,#0d1520,#112040)!important;border-top:1px solid rgba(10,167,255,.45)!important;padding:8px 20px!important;text-align:center!important;font:500 12px/1.4 system-ui,-apple-system,Segoe UI,sans-serif!important;color:rgba(230,240,255,.75)!important;z-index:2147483647!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important"><span style="color:#0aa7ff;font-size:16px">✏️</span><span>Edited with <strong style="color:#4dc8ff">Free Visual HTML Editor</strong></span><span style="opacity:.35">|</span><a href="https://onlinegratis.net/buy/free-html-editor.php?src=watermark" target="_blank" rel="noopener" style="color:#f5b432;text-decoration:none;font-weight:700">⭐ Upgrade to PRO</a></div>
+</body></html>

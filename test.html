@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>TryWord Unit Tests</title>
+    <style>
+        body { font-family: monospace; background: #0F172A; color: #FFF; padding: 20px; }
+        .pass { color: #22C55E; }
+        .fail { color: #EF4444; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>TryWord Test Suite</h1>
+    <div id="results"></div>
+
+    <script src="js/words-data.js"></script>
+    <script src="js/dictionary.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/game.js"></script>
+
+    <script>
+        const resultsEl = document.getElementById('results');
+        function log(msg, isPass) {
+            const div = document.createElement('div');
+            div.className = isPass ? 'pass' : 'fail';
+            div.textContent = (isPass ? '✓ PASS: ' : '✗ FAIL: ') + msg;
+            resultsEl.appendChild(div);
+            console.log(div.textContent);
+        }
+
+        try {
+            DictionaryData.initialize();
+            log('DictionaryData initialized with ' + DictionaryData.Dictionary.length + ' words', DictionaryData.Dictionary.length === 3107);
+            log('DayList initialized with ' + DictionaryData.DayList.length + ' days', DictionaryData.DayList.length === 3108);
+
+            // Test encode & decode
+            const testWords = ['STORM', 'CRANE', 'ZEBRA', 'ABACK', 'ZORCH'];
+            let encodeDecodeOk = true;
+            testWords.forEach(w => {
+                const code = DictionaryData.encode(w);
+                const decoded = DictionaryData.decode(code);
+                if (decoded !== w) encodeDecodeOk = false;
+            });
+            log('Encode/Decode consistency for ' + testWords.join(', '), encodeDecodeOk);
+
+            // Test checkWord
+            log('Check valid word STORM', DictionaryData.checkWord('STORM') === true);
+            log('Check valid word CRANE', DictionaryData.checkWord('CRANE') === true);
+            log('Check invalid word XXXXX', DictionaryData.checkWord('XXXXX') === false);
+            log('Check 4-letter word STOR', DictionaryData.checkWord('STOR') === false);
+
+            // Test GameState
+            localStorage.clear();
+            const game = new GameState();
+            game.init();
+
+            log('Initial target word exists', typeof game.targetWord === 'string' && game.targetWord.length === 5);
+            log('Initial ranges length is 5', game.ranges.length === 5 && game.ranges[0] === 'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+
+            // Force target word to STORM for deterministic test
+            game.targetWord = 'STORM';
+            game.wordList = [];
+            game.updateRanges();
+
+            // Guess CRANE
+            game.inputLetter('C');
+            game.inputLetter('R');
+            game.inputLetter('A');
+            game.inputLetter('N');
+            game.inputLetter('E');
+            log('Entry word is CRANE', game.entryWord === 'CRANE');
+
+            game.submit();
+            log('Word list has 1 word', game.wordList.length === 1 && game.wordList[0] === 'CRANE');
+            log('Entry word cleared after submit', game.entryWord === '');
+            log('Range 0 after CRANE on STORM is D-Z', game.ranges[0] === 'DEFGHIJKLMNOPQRSTUVWXYZ');
+            log('Range 1 after CRANE on STORM is S-Z', game.ranges[1] === 'STUVWXYZ');
+            log('Range 2 after CRANE on STORM is B-Z', game.ranges[2] === 'BCDEFGHIJKLMNOPQRSTUVWXYZ');
+            log('Range 3 after CRANE on STORM is O-Z', game.ranges[3] === 'OPQRSTUVWXYZ');
+            log('Range 4 after CRANE on STORM is F-Z', game.ranges[4] === 'FGHIJKLMNOPQRSTUVWXYZ');
+
+            const count = game.calculatePossibleWordsCount();
+            log('Possible words count is 100', count === 100);
+
+            // Generate suggested words
+            game.generateSuggestedWords();
+            log('Suggested words generated <= 21', game.suggestedWordsList.length <= 21 && game.suggestedWordsList.length > 0);
+
+            // Win game by guessing STORM
+            'STORM'.split('').forEach(ch => game.inputLetter(ch));
+            game.submit();
+            log('Game is locked after guessing target word', game.lockGame === true);
+            log('Last guess matches target', game.wordList[game.wordList.length - 1] === 'STORM');
+
+            // Verify persistence
+            const savedRaw = localStorage.getItem('tryword_prefs');
+            log('Prefs saved to localStorage', !!savedRaw);
+            const saved = JSON.parse(savedRaw);
+            log('Saved target is STORM', saved.target === 'STORM');
+            log('Saved lock_game is true', saved.lock_game === true);
+
+            window.__TESTS_PASSED__ = true;
+        } catch (e) {
+            log(e.message, false);
+            console.error(e);
+            window.__TESTS_PASSED__ = false;
+        }
+    </script>
+</body>
+</html>
